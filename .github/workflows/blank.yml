@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Daily Affirmations • Pastel Zen</title>
+<meta name="description" content="A sleek pastel affirmation widget that shuffles ND-friendly, philosophical affirmations.">
+<style>
+  :root{
+    /* Pastel theme — tweak these if you like */
+    --ink:#1f1b23;
+    --muted:#6e6a74;
+    --card:#ffffffcc;
+    --shadow:0 14px 48px rgba(31,27,35,.10);
+    --radius:26px;
+
+    /* Gradient stops */
+    --p1:#fff4f8; /* rose milk */
+    --p2:#eaf6ff; /* sky tint */
+    --p3:#f4ffef; /* mint glow */
+    --p4:#f5ecff; /* lilac haze */
+    --p5:#ffeef5; /* pink pearl */
+
+    /* Pill gradient */
+    --g1:#d8caff;
+    --g2:#ffcfe1;
+    --g3:#c7f4dc;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --ink:#f6f5f7;
+      --muted:#bdb7c6;
+      --card:#1c1a20cc;
+      --shadow:0 14px 48px rgba(0,0,0,.45);
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    display:grid; place-items:center;
+    padding:24px;
+    background:
+      radial-gradient(1100px 580px at -10% -10%, var(--p4) 0%, transparent 55%),
+      radial-gradient(900px 520px at 110% 0%,  var(--p2) 0%, transparent 50%),
+      radial-gradient(900px 700px at 0% 120%,  var(--p3) 0%, transparent 55%),
+      radial-gradient(1100px 640px at 100% 120%,var(--p5) 0%, transparent 55%),
+      linear-gradient(180deg, var(--p1), var(--p1));
+    font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+    color:var(--ink);
+  }
+
+  .card{
+    width:min(980px,100%);
+    background:var(--card);
+    backdrop-filter:blur(10px);
+    border:1px solid rgba(0,0,0,.05);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:min(7vw,42px);
+    text-align:left;
+  }
+
+  .pill{
+    display:inline-flex; align-items:center; gap:8px;
+    padding:10px 16px; border-radius:999px;
+    background:linear-gradient(135deg,var(--g1),var(--g2),var(--g3));
+    color:#231f33; font-weight:800; letter-spacing:.25px;
+    text-transform:uppercase; font-size:12px;
+    box-shadow:var(--shadow);
+  }
+
+  .line{
+    margin:14px 0 0 0;
+    font-size:clamp(30px, 6.6vw, 56px);
+    line-height:1.16; font-weight:900;
+    opacity:0; transform:translateY(6px);
+    animation:fadeIn .35s ease forwards;
+  }
+  @keyframes fadeIn{
+    to{opacity:1; transform:translateY(0)}
+  }
+
+  .controls{ display:flex; gap:10px; flex-wrap:wrap; margin-top:18px; }
+  button{
+    border:1px solid rgba(0,0,0,.06);
+    background:#fff; color:#2a2a2a;
+    border-radius:14px; padding:10px 14px;
+    font-size:14px; font-weight:800; cursor:pointer;
+    box-shadow:var(--shadow);
+  }
+  .accent{
+    background:linear-gradient(135deg,var(--g1),var(--g3));
+    border:none; color:#15201b;
+  }
+  .ghost{ background:transparent; color:var(--ink) }
+  .hidden{ display:none !important }
+</style>
+</head>
+<body>
+  <main class="card" role="region" aria-label="Daily affirmation widget">
+    <div class="pill">Daily Affirmation</div>
+    <h1 id="line" class="line">Loading…</h1>
+    <div class="controls">
+      <button id="prev" class="ghost" title="Previous">◀ Prev</button>
+      <button id="shuffle" class="accent" title="Shuffle affirmation">🔀 Shuffle</button>
+      <button id="next" class="ghost" title="Next">Next ▶</button>
+      <button id="auto" class="ghost" title="Auto-rotate every 30s">▶ Auto</button>
+      <button id="pause" class="ghost hidden" title="Pause rotation">⏸ Pause</button>
+    </div>
+  </main>
+
+<script>
+  // ND-friendly, thoughtful, motivational + philosophical affirmations
+  const LINES = [
+    "I am both a process and a person; I don’t need to rush the unfolding.",
+    "Stillness is also movement in another form.",
+    "I am learning that peace and purpose can exist together.",
+    "My sensitivity is the language of my awareness.",
+    "Today I meet myself without judgment.",
+    "Small joys are holy; quiet moments count.",
+    "Even in pause, I am becoming.",
+    "What I tend to grows, even in invisible ways.",
+    "I am allowed to take up gentle space in this world.",
+    "Rest is not withdrawal — it is participation in balance.",
+    "I can move slowly and still arrive.",
+    "I don’t need to earn my right to breathe and be.",
+    "I can do one kind thing for my future self today.",
+    "Attention is how I say yes to life.",
+    "I choose the doable over the ideal.",
+    "My nervous system is wise; I listen and respond.",
+    "I can come back after I drift.",
+    "The smallest light still changes the room.",
+    "I’m allowed to pause, then continue.",
+    "Curiosity is kinder than criticism.",
+    "I can make this task smaller, and that is intelligent.",
+    "I set containers that protect my focus and my peace.",
+    "I can begin before I believe I’m ready.",
+    "It’s brave to make things easier for myself.",
+    "I do not need to match other people’s pace to be valid.",
+    "I can stack comfort with effort: music, tea, and one step.",
+    "One tidy corner can calm the whole room inside me.",
+    "Progress can be tiny and still count.",
+    "I work with my brain, not against it.",
+    "My needs are not interruptions; they are instructions.",
+    "I am allowed to ask for help or body-double.",
+    "Done is kind. Rest is productive.",
+    "I can put hard things in a soft container.",
+    "I honour sensory needs without apology.",
+    "I choose friction-less starts over perfect plans.",
+    "I let the day be a series of gentle restarts.",
+    "I can carry one pebble at a time.",
+    "I can stop when it’s enough, not when it’s everything.",
+    "I release urgency; I invite presence.",
+    "I am safe to take breaks.",
+    "Consistency can be compassionate, not punishing.",
+    "I can design my space to help me remember what matters.",
+    "My worth isn’t measured by productivity.",
+    "I practice kinder self-talk than the task requires.",
+    "I will make this easy and obvious.",
+    "I can be soft and still be strong.",
+    "I choose progress over perfection, connection over comparison.",
+    "I am learning my pace and protecting it.",
+    "I can begin again, as many times as I need.",
+    "There is time enough for a small beginning.",
+    "I let today be light where it can be.",
+    "I notice one thing I appreciate and let it be enough.",
+    "I am allowed to change my mind and my method.",
+    "I breathe; the next step becomes clearer.",
+    "I can bring gentleness to difficult moments.",
+    "I aim for better, not maximum.",
+    "My energy is cyclical; I work with its tides.",
+    "I can do less, more consistently.",
+    "I honour the season I’m in.",
+    "This moment is a valid place to restart."
+  ];
+
+  // URL theme overrides (optional): ?p1=%23fff4f8&p2=%23eaf6ff...
+  const params = new URLSearchParams(location.search);
+  for(const k of ["ink","muted","card","p1","p2","p3","p4","p5","g1","g2","g3"]){
+    if(params.get(k)) document.documentElement.style.setProperty(`--${k}`, decodeURIComponent(params.get(k)));
+  }
+
+  const el = {
+    line: document.getElementById("line"),
+    shuffle: document.getElementById("shuffle"),
+    next: document.getElementById("next"),
+    prev: document.getElementById("prev"),
+    auto: document.getElementById("auto"),
+    pause: document.getElementById("pause"),
+  };
+
+  const STORAGE_KEY = "affirmation-index-v2";
+
+  function render(i){
+    el.line.textContent = LINES[i];
+    localStorage.setItem(STORAGE_KEY, String(i));
+    // restart small fade each time
+    el.line.style.animation = "none";
+    void el.line.offsetWidth; // reflow
+    el.line.style.animation = null;
+  }
+
+  function getIndex(){
+    const n = Number(localStorage.getItem(STORAGE_KEY));
+    return Number.isInteger(n) && n >= 0 && n < LINES.length ? n : 0;
+  }
+
+  function pickRandom(exclude){
+    let n;
+    do { n = Math.floor(Math.random() * LINES.length); } while(LINES.length > 1 && n === exclude);
+    return n;
+  }
+
+  let idx = getIndex();
+  render(idx);
+
+  function next(){ idx = (idx + 1) % LINES.length; render(idx); }
+  function prev(){ idx = (idx - 1 + LINES.length) % LINES.length; render(idx); }
+  function shuffle(){ idx = pickRandom(idx); render(idx); }
+
+  el.next.addEventListener("click", next);
+  el.prev.addEventListener("click", prev);
+  el.shuffle.addEventListener("click", shuffle);
+
+  // Optional auto-rotate
+  let timer = null;
+  function startAuto(){
+    if(timer) return;
+    timer = setInterval(next, 30000);
+    el.auto.classList.add("hidden");
+    el.pause.classList.remove("hidden");
+  }
+  function stopAuto(){
+    clearInterval(timer); timer = null;
+    el.auto.classList.remove("hidden");
+    el.pause.classList.add("hidden");
+  }
+  el.auto.addEventListener("click", startAuto);
+  el.pause.addEventListener("click", stopAuto);
+
+  // Keyboard shortcuts: ← → space (toggle auto)
+  window.addEventListener("keydown", (e)=>{
+    if(e.key === "ArrowRight") next();
+    if(e.key === "ArrowLeft")  prev();
+    if(e.key === " ") { e.preventDefault(); timer ? stopAuto() : startAuto(); }
+  });
+</script>
+</body>
+</html>
