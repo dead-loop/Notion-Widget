@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pastel Zen Affirmation Widget</title>
+  <meta name="description" content="A gentle, low-pressure daily affirmation widget designed for ADHD/ASD/anxiety.">
+  <style>
+    :root{
+      /* ==== THEME (edit these to match your Notion) ==== */
+      --bg: #fff8fc;           /* soft blush */
+      --card: #ffffffcc;       /* translucent white */
+      --ink: #2f2a2a;          /* dark ink */
+      --muted: #6b6b6b;        /* muted text */
+      --accent: #c7b8ff;       /* lilac */
+      --accent-2: #b8f0cf;     /* mint */
+      --accent-3: #ffd6e7;     /* pink */
+      --ring: #9ad7ff;         /* focus ring */
+      --shadow: 0 10px 30px rgba(0,0,0,.06);
+      --radius: 22px;
+      --font-scale: clamp(18px, 2.4vw, 24px);
+      --title-scale: clamp(20px, 3.2vw, 28px);
+    }
+    @media (prefers-color-scheme: dark){
+      :root{
+        --bg: #151417;
+        --card: #1d1c20d9;
+        --ink: #f6f6f6;
+        --muted: #bdbdbd;
+        --accent: #9289ff;
+        --accent-2: #66d9a3;
+        --accent-3: #ffa6c4;
+        --ring: #77c7ff;
+        --shadow: 0 10px 30px rgba(0,0,0,.5);
+      }
+    }
+    *{ box-sizing: border-box; }
+    html,body{ height:100%; }
+    body{
+      margin:0;
+      background:
+        radial-gradient(1200px 600px at 80% -10%, var(--accent-3) 0%, transparent 55%),
+        radial-gradient(1000px 600px at -10% 110%, var(--accent-2) 0%, transparent 55%),
+        linear-gradient(180deg, var(--bg), var(--bg));
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+      color: var(--ink);
+      display:grid;
+      place-items:center;
+      padding: 24px;
+    }
+    .wrap{
+      width:min(100%, 920px);
+      display:grid;
+      gap:16px;
+    }
+    .card{
+      background: var(--card);
+      backdrop-filter: blur(8px);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: clamp(18px, 4vw, 28px);
+      border: 1px solid rgba(0,0,0,.06);
+    }
+    .title{
+      display:flex; align-items:center; gap:10px;
+      font-size: var(--title-scale);
+      letter-spacing:.2px;
+      font-weight: 700;
+    }
+    .pill{
+      display:inline-flex; align-items:center; gap:8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-3));
+      color:#2b2340;
+      font-weight: 600;
+      font-size: 12px;
+      letter-spacing:.3px;
+      text-transform: uppercase;
+      box-shadow: var(--shadow);
+    }
+    .affirmation{
+      font-size: clamp(22px, 4vw, 36px);
+      line-height: 1.25;
+      margin: 6px 0 0 0;
+      font-weight: 700;
+    }
+    .sub{
+      color: var(--muted);
+      margin-top: 8px;
+      font-size: var(--font-scale);
+    }
+    .controls{
+      display:flex; flex-wrap:wrap; gap:10px;
+      margin-top: 16px;
+    }
+    button{
+      border: 1px solid rgba(0,0,0,.08);
+      background: #fff;
+      color: #2a2a2a;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor:pointer;
+      box-shadow: var(--shadow);
+    }
+    button:focus-visible{
+      outline: 3px solid var(--ring);
+      outline-offset: 2px;
+    }
+    .ghost{
+      background: transparent;
+      color: var(--ink);
+    }
+    .accent{
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #17211d;
+      border:none;
+    }
+    .small{
+      font-size: 12px;
+      padding: 8px 10px;
+      opacity:.9;
+    }
+    .row{
+      display:grid; gap:16px;
+      grid-template-columns: 1fr;
+    }
+    @media (min-width: 760px){
+      .row{ grid-template-columns: 1.2fr .8fr; }
+    }
+    .note{
+      font-size: 13px; color: var(--muted);
+    }
+    .hidden{ display:none !important; }
+    .badge{
+      border-radius: 10px;
+      padding: 4px 8px;
+      background: #0000000d;
+      font-size: 11px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="card row">
+      <div>
+        <div class="title">
+          <span class="pill">Daily Affirmation</span>
+          <span class="badge" id="status">shuffle on load</span>
+        </div>
+        <h1 class="affirmation" id="line">Loading…</h1>
+        <p class="sub" id="subtitle">Gentle • Low pressure • ND-friendly</p>
+        <div class="controls">
+          <button id="prev" class="ghost" title="Previous">◀ Prev</button>
+          <button id="next" class="accent" title="Next">Next ▶</button>
+          <button id="random" class="ghost" title="Shuffle">🔀 Shuffle</button>
+          <button id="play" class="ghost" title="Auto-rotate">▶ Auto</button>
+          <button id="pause" class="ghost hidden" title="Pause Auto">⏸ Pause</button>
+          <button id="contrast" class="small ghost" title="High contrast">High Contrast</button>
+        </div>
+        <p class="note">Tip: Click “Auto” to rotate every 30s. We’ll remember the last line you saw on this device.</p>
+      </div>
+      <aside class="card">
+        <div class="title" style="font-size:16px;font-weight:700;margin-bottom:6px;">Calm Start Ritual</div>
+        <ol style="margin:0;padding-left:18px;line-height:1.6">
+          <li>Play soft music (lo-fi or nature).</li>
+          <li>Take 3 slow breaths (4-in, 6-out).</li>
+          <li>Choose one tiny step you can do in 5 minutes.</li>
+          <li>Say: <em>“Done is kind.”</em></li>
+        </ol>
+        <div style="height:10px"></div>
+        <div class="title" style="font-size:16px;font-weight:700;margin-bottom:6px;">Sensory Reset (90-sec)</div>
+        <ul style="margin:0;padding-left:18px;line-height:1.6">
+          <li>Cold water on wrists.</li>
+          <li>Shoulder roll + jaw unclench.</li>
+          <li>Look at three colours in your space.</li>
+        </ul>
+      </aside>
+    </section>
+
+    <section class="card">
+      <div class="title" style="font-size:16px;">Customize</div>
+      <p class="note">Edit theme colours at the top of this file (<code>:root</code>), or pass URL params, e.g. <code>?bg=%23fff8fc&accent=%23c7b8ff</code>. Use <code>contrast</code> button for a dark-ink, high-contrast mode.</p>
+    </section>
+  </main>
+
+  <script>
+    // Affirmations — neurodivergent-friendly, low pressure, supportive
+    const LINES = [
+      "I can move slowly and still arrive.",
+      "Today I choose one gentle step.",
+      "My worth isn’t measured by productivity.",
+      "I’m allowed to pause and reset.",
+      "Progress can be tiny and still count.",
+      "I work with my brain, not against it.",
+      "Transitions are hard, and I can support myself through them.",
+      "It’s okay to do this imperfectly.",
+      "I will make this easy and obvious.",
+      "I can put hard things in a soft container.",
+      "I don’t have to finish—just start kindly.",
+      "My nervous system gets a vote.",
+      "I am safe to take breaks.",
+      "I can ask for help or body-double.",
+      "I set the bar to ‘doable,’ not ‘ideal.’",
+      "Future-me appreciates even 5 minutes.",
+      "I am learning my pace and protecting it.",
+      "I honour sensory needs without apology.",
+      "I can come back after I drift.",
+      "Done is kind. Rest is productive."
+    ];
+
+    // URL theme overrides (?bg=%23fff8fc&accent=%23c7b8ff ...)
+    const params = new URLSearchParams(location.search);
+    for(const key of ["bg","card","ink","muted","accent","accent-2","accent-3","ring"]){
+      if(params.get(key)) document.documentElement.style.setProperty(`--${key}`, decodeURIComponent(params.get(key)));
+    }
+
+    const el = {
+      line: document.getElementById("line"),
+      status: document.getElementById("status"),
+      prev: document.getElementById("prev"),
+      next: document.getElementById("next"),
+      random: document.getElementById("random"),
+      play: document.getElementById("play"),
+      pause: document.getElementById("pause"),
+      contrast: document.getElementById("contrast"),
+      subtitle: document.getElementById("subtitle"),
+    };
+
+    const STORAGE_KEY = "affirmation-index-v1";
+    let idx = Number(localStorage.getItem(STORAGE_KEY));
+    if(!Number.isInteger(idx) || idx < 0 || idx >= LINES.length){
+      idx = Math.floor(Math.random() * LINES.length);
+      el.status.textContent = "shuffled on load";
+    }else{
+      el.status.textContent = "resumed last line";
+    }
+
+    let timer = null;
+
+    function render(){
+      el.line.textContent = LINES[idx];
+      localStorage.setItem(STORAGE_KEY, String(idx));
+    }
+    function next(){ idx = (idx + 1) % LINES.length; render(); }
+    function prev(){ idx = (idx - 1 + LINES.length) % LINES.length; render(); }
+    function random(){ 
+      let n;
+      do { n = Math.floor(Math.random()*LINES.length); } while(n === idx && LINES.length>1);
+      idx = n; render();
+    }
+    function play(){
+      if(timer) return;
+      timer = setInterval(next, 30000); // 30s rotate
+      el.play.classList.add("hidden");
+      el.pause.classList.remove("hidden");
+      el.status.textContent = "auto-rotate: on (30s)";
+    }
+    function pause(){
+      clearInterval(timer);
+      timer = null;
+      el.play.classList.remove("hidden");
+      el.pause.classList.add("hidden");
+      el.status.textContent = "auto-rotate: off";
+    }
+
+    function highContrast(){
+      const isHC = document.documentElement.classList.toggle("hc");
+      if(isHC){
+        document.documentElement.style.setProperty("--card","#ffffff");
+        document.documentElement.style.setProperty("--ink","#181818");
+        document.documentElement.style.setProperty("--muted","#444");
+      }else{
+        // reload to reset to theme defaults
+        location.reload();
+      }
+    }
+
+    // Keyboard accessibility
+    window.addEventListener("keydown", (e)=>{
+      if(e.key === "ArrowRight") next();
+      if(e.key === "ArrowLeft") prev();
+      if(e.key === " ") { e.preventDefault(); timer?pause():play(); }
+    });
+
+    // Hook up controls
+    el.next.addEventListener("click", next);
+    el.prev.addEventListener("click", prev);
+    el.random.addEventListener("click", random);
+    el.play.addEventListener("click", play);
+    el.pause.addEventListener("click", pause);
+    el.contrast.addEventListener("click", highContrast);
+
+    // First paint
+    render();
+  </script>
+</body>
+</html>
